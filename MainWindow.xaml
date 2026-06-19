@@ -1,0 +1,287 @@
+<Window x:Class="SpicetifyGUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spicetify Studio" Height="740" Width="1100"
+        Icon="app.ico"
+        MinHeight="620" MinWidth="940"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================== SIDEBAR ===================== -->
+        <Border Grid.Column="0" Background="{StaticResource PanelBrush}">
+            <DockPanel LastChildFill="True">
+                <Border DockPanel.Dock="Top" Height="22"/>
+
+                <!-- Install status card (bottom) -->
+                <Border DockPanel.Dock="Bottom" Margin="14,10,14,16" Padding="14"
+                        Background="{StaticResource CardBrush}" CornerRadius="10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#FF888888" VerticalAlignment="Center"/>
+                            <TextBlock Text="STATUS" FontSize="10" Foreground="{StaticResource SubTextBrush}"
+                                       Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="VersionText" Text="Checking..." FontSize="12.5"
+                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+ 
+                <!-- Nav -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,4,0,0">
+                    <RadioButton x:Name="NavDashboard" Style="{StaticResource NavButton}" Content="🏠   Install &amp; Update"
+                                 IsChecked="True" Checked="Nav_Checked" Tag="0"/>
+                    <RadioButton x:Name="NavExt" Style="{StaticResource NavButton}" Content="🧩   Extensions"
+                                 Checked="Nav_Checked" Tag="1"/>
+                    <RadioButton x:Name="NavTools" Style="{StaticResource NavButton}" Content="🛠   Tools &amp; Folders"
+                                 Checked="Nav_Checked" Tag="2"/>
+                    <TextBlock x:Name="LockHint" Text="🔒 Install Spicetify to unlock other sections"
+                               Foreground="{StaticResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"
+                               Margin="22,10,16,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================== MAIN ===================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <StackPanel Grid.Row="0" Margin="30,26,30,10">
+                <TextBlock x:Name="PageTitle" Text="Install &amp; Update" FontSize="26" FontWeight="Bold"/>
+                <TextBlock x:Name="PageSubtitle" Text="Install, update, and apply Spicetify"
+                           FontSize="13" Foreground="{StaticResource SubTextBrush}" Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <!-- Panel host -->
+            <Grid Grid.Row="1" Margin="30,8,30,8">
+
+                <!-- ========== Panel 0: Setup & Update ========== -->
+                <ScrollViewer x:Name="PanelDashboard" VerticalScrollBarVisibility="Auto">
+                  <StackPanel>
+                    <!-- View A: NOT installed -->
+                    <Border x:Name="NotInstalledView" Visibility="Collapsed" Margin="0,0,16,0" Padding="26" CornerRadius="14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF15863B" Offset="0"/>
+                                <GradientStop Color="#FF0E5C2A" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <TextBlock Text="⚡ One-Click Install" FontSize="24" FontWeight="Bold"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="#EEFFFFFF" FontSize="14" TextWrapping="Wrap"
+                                       Text="Spicetify is not installed on this machine. Click the button below to automatically: download &amp; install Spicetify CLI, backup original Spotify, and apply. Requires an internet connection and Spotify should be running."/>
+                            <Button x:Name="InstallBtn" Content="⬇  Install Now" Style="{StaticResource PrimaryButton}"
+                                    FontSize="15" Padding="30,14" HorizontalAlignment="Left" Margin="0,18,0,0"
+                                    Click="Cmd_OneClickInstall"/>
+                        </StackPanel>
+                    </Border>
+ 
+                    <!-- View B: installed -->
+                    <StackPanel x:Name="InstalledView" Visibility="Collapsed">
+                        <Border Margin="0,0,16,18" Padding="22" CornerRadius="14">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FF15863B" Offset="0"/>
+                                    <GradientStop Color="#FF0E5C2A" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="⚡ One-Click Run" FontSize="20" FontWeight="Bold"/>
+                                    <TextBlock Foreground="#DDFFFFFF" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Text="Quick Maintenance: Upgrade CLI → Update Marketplace → Apply. One click does it all."/>
+                                </StackPanel>
+                                <Button x:Name="RunAllBtn" Grid.Column="1" Content="▶  Run All"
+                                        Style="{StaticResource PrimaryButton}" FontSize="15" Padding="26,14"
+                                        VerticalAlignment="Center" Margin="16,0,0,0" Click="Cmd_RunAll"/>
+                            </Grid>
+                        </Border>
+ 
+                        <Border Margin="0,0,16,18" Padding="20" Background="{StaticResource CardBrush}" CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock Text="🕓 Automation" FontSize="16" FontWeight="SemiBold"/>
+                                <TextBlock Foreground="{StaticResource SubTextBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,14"
+                                           Text="Two independent options below. Both run upgrade + apply in the background silently without opening Spotify."/>
+                                <CheckBox x:Name="AutoMaintBox" Margin="0,2,0,0" Click="Cmd_ToggleSchedule"
+                                          Content="Auto maintenance every 5 hours (runs silently in the background)"/>
+                                <CheckBox x:Name="AutoStartBox" Margin="0,12,0,0" Click="Cmd_ToggleStartup"
+                                          Content="Start tool with Windows (starts minimized to tray)"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,0,16,0" Padding="20" Background="{StaticResource CardBrush}" CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock Text="Advanced Options" FontSize="16" FontWeight="SemiBold"/>
+                                <WrapPanel Margin="0,14,0,0">
+                                    <Border Width="330" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                                        <StackPanel>
+                                            <TextBlock Text="🚀 First-time Setup" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Backup original Spotify then apply Spicetify."
+                                                       Foreground="{StaticResource SubTextBrush}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                            <Button Content="Backup + Apply" Style="{StaticResource PrimaryButton}" Click="Cmd_BackupApply"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Width="330" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                                        <StackPanel>
+                                            <TextBlock Text="✅ Apply / Refresh" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Apply changes, or quickly refresh CSS/JS."
+                                                       Foreground="{StaticResource SubTextBrush}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                            <Button Content="Apply" Style="{StaticResource PrimaryButton}" Click="Cmd_Apply"/>
+                                            <Button Content="Refresh" Style="{StaticResource GhostButton}"
+                                                    HorizontalContentAlignment="Center" Click="Cmd_Refresh"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Width="330" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                                        <StackPanel>
+                                            <TextBlock Text="⬆️ Upgrade CLI" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Update Spicetify to the latest version (update = upgrade)."
+                                                       Foreground="{StaticResource SubTextBrush}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                            <Button Content="Upgrade" Style="{StaticResource GhostButton}"
+                                                    HorizontalContentAlignment="Center" Click="Cmd_Update"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Width="330" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                                        <StackPanel>
+                                            <TextBlock Text="🎵 Spotify" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Restart Spotify to apply changes."
+                                                       Foreground="{StaticResource SubTextBrush}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                            <Button Content="Restart Spotify" Style="{StaticResource GhostButton}"
+                                                    HorizontalContentAlignment="Center" Click="Cmd_RestartSpotify"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Width="330" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                                        <StackPanel>
+                                            <TextBlock Text="♻️ Uninstall / Reinstall" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Restore Spotify to stock, or reinstall Spicetify CLI."
+                                                       Foreground="{StaticResource SubTextBrush}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                            <Button Content="Restore (uninstall Spicetify)" Style="{StaticResource GhostButton}"
+                                                    HorizontalContentAlignment="Center" Click="Cmd_Restore"/>
+                                            <Button Content="Reinstall CLI" Style="{StaticResource GhostButton}"
+                                                    HorizontalContentAlignment="Center" Click="Cmd_InstallSpicetify"/>
+                                        </StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- ========== Panel 1: Extensions ========== -->
+                <Grid x:Name="PanelExt" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Check the extensions you want to enable, then click Apply."
+                               Foreground="{StaticResource SubTextBrush}" FontSize="13" Margin="0,0,0,12"/>
+                    <Border Grid.Row="1" Background="{StaticResource CardBrush}" CornerRadius="10" Padding="10">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ExtList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="8,7"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Content="Apply extensions" Style="{StaticResource PrimaryButton}" Width="200" Click="Cmd_ApplyExtensions"/>
+                        <Button Content="🔃 Reload" Style="{StaticResource GhostButton}"
+                                HorizontalContentAlignment="Center" Margin="12,4,0,4" Click="Cmd_ReloadExtensions"/>
+                        <Button Content="📂 Open Extensions Folder" Style="{StaticResource GhostButton}"
+                                HorizontalContentAlignment="Center" Margin="12,4,0,4" Click="Cmd_OpenExtFolder"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ========== Panel 2: Tools ========== -->
+                <ScrollViewer x:Name="PanelTools" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <WrapPanel>
+                        <Border Width="340" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock Text="🧰 Developer Tools" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Enable DevTools in Spotify (Ctrl+Shift+I)."
+                                           Foreground="{StaticResource SubTextBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                                <Button Content="Enable DevTools" Style="{StaticResource GhostButton}"
+                                        HorizontalContentAlignment="Center" Click="Cmd_DevTools"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Width="340" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock Text="📁 Open Folders" FontSize="15" FontWeight="SemiBold"/>
+                                <Button Content="Configuration Folder (userdata)" Style="{StaticResource GhostButton}" Click="Cmd_OpenUserData"/>
+                                <Button Content="Themes Folder" Style="{StaticResource GhostButton}" Click="Cmd_OpenThemesFolder"/>
+                                <Button Content="Extensions Folder" Style="{StaticResource GhostButton}" Click="Cmd_OpenExtFolder"/>
+                                <Button Content="Open config-xpui.ini" Style="{StaticResource GhostButton}" Click="Cmd_OpenConfig"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Width="340" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock Text="ℹ️ Info" FontSize="15" FontWeight="SemiBold"/>
+                                <Button Content="Version (spicetify -v)" Style="{StaticResource GhostButton}" Click="Cmd_Version"/>
+                                <Button Content="Help (spicetify --help)" Style="{StaticResource GhostButton}" Click="Cmd_Help"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Width="340" Margin="0,0,16,16" Padding="18" Background="{StaticResource CardBrush}" CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock Text="⌨️ Custom Command" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Enter arguments after 'spicetify'." Foreground="{StaticResource SubTextBrush}"
+                                           FontSize="12" Margin="0,6,0,6"/>
+                                <TextBox x:Name="CustomCmd" Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+                                         BorderBrush="#FF333333" Padding="8" FontFamily="Consolas" FontSize="13"
+                                         CaretBrush="White" Text="config current_theme marketplace"/>
+                                <Button Content="Run" Style="{StaticResource PrimaryButton}" Margin="0,8,0,0" Click="Cmd_Custom"/>
+                            </StackPanel>
+                        </Border>
+
+                    </WrapPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Progress / status area -->
+            <Border Grid.Row="2" Background="#FF0C0C0C">
+                <StackPanel Margin="30,16,30,16">
+                    <Grid>
+                        <TextBlock x:Name="StatusText" Text="Ready" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PercentText" Text="" FontSize="15" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ProgressBar x:Name="ProgBar" Minimum="0" Maximum="100" Value="0" Margin="0,12,0,0"/>
+                    <Expander Header="View details (technical log)" IsExpanded="False"
+                              Style="{StaticResource SectionExpander}" Margin="0,12,0,0" FontSize="12"
+                              Visibility="Collapsed">
+                        <Border Background="#FF080808" CornerRadius="8" Padding="6" Margin="0,8,0,0" Height="150">
+                            <ScrollViewer x:Name="ConsoleScroll" VerticalScrollBarVisibility="Auto">
+                                <TextBox x:Name="ConsoleBox" IsReadOnly="True" Background="Transparent"
+                                         Foreground="#FFB0B0B0" BorderThickness="0" FontFamily="Consolas" FontSize="12"
+                                         TextWrapping="Wrap" AcceptsReturn="True"/>
+                            </ScrollViewer>
+                        </Border>
+                    </Expander>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
